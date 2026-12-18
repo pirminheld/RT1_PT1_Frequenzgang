@@ -15,10 +15,11 @@ function units(on){
  update()
 }
 $('rpm').onclick=()=>units(true);$('volt').onclick=()=>units(false);
+let zoom=false,rate=1;
 let selected=2,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,arrows=false,db=false,phase=0,old=0;
 const saved=new Set(),press=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
 data.forEach(({f},i)=>{
- let el=document.createElement('button'); el.textContent=fmt(f);el.setAttribute('aria-label',fmt(f)+' Hz');el.onclick=()=>{selected=i;phase=0;update()};$('freq').append(el);
+ let el=document.createElement('button'); el.textContent=fmt(f);el.setAttribute('aria-label',fmt(f)+' Hz');el.onclick=()=>{selected=i;phase=0;old=0;update()};$('freq').append(el);
  $('choice').add(new Option(fmt(f)+' Hz',i));
 });
 $('choice').selectedIndex=-1;
@@ -33,12 +34,18 @@ function update(){
  $('count').textContent=saved.size+' / 6';$('rows').innerHTML=data.map((m,i)=>'<tr class="'+(i===selected?'current':'')+'"><td>'+fmt(m.f)+'</td>'+[fmt(m.w,4),m.T,rpm?rev(100*m.U):fmt(m.U,3),fmt(m.a,3),fmt(m.dt,3),fmt(m.phi,1)].map(v=>'<td>'+(saved.has(i)?v:'–')+'</td>').join('')+'</tr>').join('');
  $('choice').disabled=$('test').disabled=saved.size<6;
  $('feedback').textContent=saved.size<6?'Übernehmen Sie alle sechs Messwerte, um Ihre Empfehlung zu prüfen.':'Wählen Sie die schnellste geeignete Einstellung.';
+ press('fixed',!zoom);press('zoom',zoom);
+ const count=20*s.f;
+ $('cycles').textContent=zoom?'2 Perioden in '+(2*s.T)+' s':(count===.2?'⅕ Periode':count===1?'1 Periode':count+' Perioden')+' in 20 s';
  $('pause').textContent=run?'Ⅱ  Pause':'▶  Start';press('measure',arrows);wave();plot();
 }
 $('pause').onclick=()=>{run=!run;update()};
-$('measure').onclick=()=>{arrows=!arrows;if(arrows)run=false;update()};
+$('fixed').onclick=()=>{zoom=false;arrows=false;update()};
+$('zoom').onclick=()=>{zoom=true;update()};
+$('speed').onchange=()=>{rate=Number($('speed').value);old=0};
+$('measure').onclick=()=>{arrows=!arrows;if(arrows){run=false;zoom=true}update()};
 $('record').onclick=()=>{saved.add(selected);update()};
-$('reset').onclick=()=>{saved.clear();selected=2;phase=0;arrows=false;db=false;press('bode',false);$('choice').selectedIndex=-1;update()};
+$('reset').onclick=()=>{saved.clear();selected=2;zoom=false;rate=1;$('speed').value='1';phase=0;arrows=false;db=false;press('bode',false);$('choice').selectedIndex=-1;update()};
 $('test').onclick=()=>{
  const i=$('choice').selectedIndex;
  $('feedback').textContent=i<0?'Wählen Sie eine Frequenz.':data[i].a<.9?'Bei '+fmt(data[i].f)+' Hz erreicht der Motor nur '+fmt(100*data[i].a,1)+' %. Versuchen Sie eine niedrigere Frequenz.':i===0?'Die Amplitude reicht aus. Geht es noch schneller?':'Richtig! Bei 0,05 Hz dauert ein Zyklus 20 s. Der Motor erreicht 95,4 % und dreht mit 1.023 bis 1.977 U/min. Bei 0,10 Hz sind es nur noch 84,7 %. Die tatsächliche 90-%-Grenze liegt zwischen diesen beiden Messpunkten.';
@@ -57,16 +64,17 @@ function pen(id){
 }
 function wave(){
  const {c,w,h,line,label,dot}=pen('wave'),s=data[selected],L=rpm?46:35,R=w-19,B=h-34,H=40,
- X=q=>L+(R-L)*q/2,Y=v=>(B+H)/2-v*(B-H)/12,ink='#c1d9ea',sky='#69daff',gold='#ffc25d';
- for(let i=0;i<=8;i++){let x=X(i/4);line(x,H,x,B,'#274256');if(w>480||i%2===0)label(String(i*s.T/4).replace('.',','),x,B+15,ink)}
+ span=zoom?2*s.T:20,cycles=span*s.f,offset=Math.floor(phase/cycles)*cycles,
+ X=q=>L+(R-L)*(q-offset)/cycles,Y=v=>(B+H)/2-v*(B-H)/12,ink='#c1d9ea',sky='#69daff',gold='#ffc25d';
+ for(let i=0;i<=8;i++){let x=X(offset+cycles*i/8);line(x,H,x,B,'#274256');if(w>480||i%2===0)label(String(+(offset*s.T+i*span/8).toFixed(3)).replace('.',','),x,B+15,ink)}
  for(let v=-5;v<=5;v++){line(L,Y(v),R,Y(v),v?'#243f55':'#7090a9');if(v%5===0)label(rpm?rev(1500+100*v):v,L-9,Y(v),ink,'right')}
  label(rpm?'n / (U/min)':'U / V',2,18,ink,'left');label('t / s',R,h-4,ink,'right');
  function curve(amp,lag,color,dash){
- c.beginPath();for(let i=0;i<=800;i++){let q=i/400;c.lineTo(X(q),Y(amp*Math.sin(tau*q-lag)))}c.strokeStyle=color;c.lineWidth=2.7;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+ c.beginPath();for(let i=0;i<=800;i++){let q=offset+cycles*i/800;c.lineTo(X(q),Y(amp*Math.sin(tau*q-lag)))}c.strokeStyle=color;c.lineWidth=cycles>10?1.7:2.7;c.setLineDash(cycles>10&&dash.length?[4,3]:dash);c.stroke();c.setLineDash([]);
  dot(X(phase),Y(amp*Math.sin(tau*phase-lag)),color,5)}
  line(X(phase),H,X(phase),B,'#b3cde688',1,[3,4]);curve(5,0,sky,[7,5]);curve(s.U,s.lag,gold,[]);
  if(arrows){
- const p=X(.25),q=X(1.25),r=X(1.25+s.lag/tau),j=X(1),k=X(1+s.lag/tau),pink='#ffaade';
+ const p=X(offset+.25),q=X(offset+1.25),r=X(offset+1.25+s.lag/tau),j=X(offset+1),k=X(offset+1+s.lag/tau),pink='#ffaade';
  function arrow(x,y,u,v,color){let a=Math.atan2(v-y,u-x);line(x,y,u,v,color,1.6);for(let n of [-.5,.5])line(u,v,u-6*Math.cos(a+n),v-6*Math.sin(a+n),color,1.6)}
  for(let x of [p,q])line(x,29,x,Y(5),sky,1,[3,3]);
  arrow((p+q)/2,30,p,30,sky);arrow((p+q)/2,30,q,30,sky);label('Tₚ = '+s.T+' s',(p+q)/2,16,sky,'center',true);
@@ -97,8 +105,9 @@ function plot(){
  data.forEach((s,i)=>{if(!saved.has(i))return;let x=X(s.f),y=Y(part?s.phi:db?s.db:s.a);if(prev)line(...prev,x,y,col,2);dot(x,y,col,5);prev=[x,y]});
  }
 }
-function tick(t){if(run&&old&&t-old>=30){const dt=Math.min(t-old,100)/1000,s=data[selected];
- const n=1500+500*s.a*Math.sin(tau*(phase+dt/12)-s.lag);
+function tick(t){if(run&&old&&t-old>=30){const dt=(t-old)/1000,s=data[selected],step=dt*rate*s.f;
+ const n=1500+500*s.a*Math.sin(tau*(phase+step/2)-s.lag);
  angle=(angle+n*6*dt/40)%360;
- phase=(phase+dt/6)%2;wave();old=t}if(!run||!old)old=t;requestAnimationFrame(tick)}
+ phase=(phase+step)%(zoom?2:Math.max(1,20*s.f));wave();old=t}if(!run||!old)old=t;requestAnimationFrame(tick)}
+document.addEventListener('visibilitychange',()=>{old=0});
 units(true);new ResizeObserver(()=>{wave();plot()}).observe($('wave'));requestAnimationFrame(tick);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prüfstand · PT1-Frequenzgang | FTS</title><link rel="stylesheet" href="style.css?v=2"></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prüfstand · PT1-Frequenzgang | FTS</title><link rel="stylesheet" href="style.css?v=3"></head>
 <body><header><div class="wrap"><img src="FTS_logo.png" alt="FTS"><b>RT1 <span> / </span> Regelungstechnik</b><div class="tools"><button id="screen" aria-pressed="false">Beamer</button><button id="share">QR-Code</button></div></div></header>
 <main class="wrap">
 <div class="intro"><section><small>VERSUCH 06.01 &nbsp; / &nbsp; PT1-GLIED</small>
@@ -14,15 +14,15 @@
 <div class="mode"><div><button id="rpm">Drehzahl</button><button id="volt">Spannung</button></div><span>−5 V ↔ 1.000 U/min &nbsp; · &nbsp; 0 V ↔ 1.500 U/min &nbsp; · &nbsp; +5 V ↔ 2.000 U/min</span></div>
 <div class="board"><section class="scope">
 <div class="bar"><b>Zeitverlauf</b><div class="legend"><span>Vorgabe <b id="target"></b></span><span>Motor <b id="real"></b></span></div></div>
-<div class="scale" aria-hidden="true"><i id="setpin"></i><i id="pin"></i></div><div class="ticks" id="ticks"></div><canvas id="wave" aria-label="Zeitverlauf von Eingang und Ausgang in Volt über Sekunden"></canvas>
-<div class="bar controls"><button id="pause">Ⅱ &nbsp; Pause</button><button id="measure" aria-pressed="false">Maßpfeile</button><span id="clock"></span></div>
+<div class="scale" aria-hidden="true"><i id="setpin"></i><i id="pin"></i></div><div class="ticks" id="ticks"></div><div class="timebar"><div><button id="fixed">20 s fest</button><button id="zoom">2 Perioden</button></div><b id="cycles"></b></div><canvas id="wave" aria-label="Zeitverlauf von Eingang und Ausgang in Volt über Sekunden"></canvas>
+<div class="bar controls"><button id="pause">Ⅱ &nbsp; Pause</button><button id="measure" aria-pressed="false">Maßpfeile</button><select id="speed" aria-label="Wiedergabegeschwindigkeit"><option value="1">Echtzeit</option><option value="0.25">¼× Zeitlupe</option><option value="5">5× Zeitraffer</option></select><span id="clock"></span></div>
 </section>
 <section class="panel"><div class="bar"><b>Frequenz wählen</b><small>Hz</small></div><div id="freq"></div>
 <div class="params" id="params">PT1 &nbsp; K = 1 &nbsp; · &nbsp; T = 1 s &nbsp; · &nbsp; Ûₑ = 5 V</div>
 <div class="read"><span>Anteil der Sollamplitude</span><strong id="ratio"></strong></div>
 <div class="meter"><div id="fill"></div></div><div class="bar hint"><span id="state"></span><span>Ziel 90 %</span></div>
 <div id="range"></div><div id="values"></div><button class="primary" id="record">Messwert übernehmen</button></section></div>
-<p class="note">Beobachten Sie die gelbe Markierung an der Scheibe. Sie läuft proportional zur aktuellen Motordrehzahl, zur besseren Sichtbarkeit 40-fach verlangsamt. Ein Prüfzyklus dauert in der Animation immer 6 Sekunden. Die Zeitachse zeigt die tatsächliche Prüfdauer im eingeschwungenen Zustand.</p>
+<p class="note">Beobachten Sie die gelbe Markierung an der Scheibe. Sie läuft proportional zur aktuellen Motordrehzahl, zur besseren Sichtbarkeit 40-fach verlangsamt. In Echtzeit dauert eine Sekunde auf der Zeitachse genau eine Sekunde. Vergleichen Sie 0,1 Hz und 1 Hz bei „20 s fest“. Für die Maßpfeile wechselt das Diagramm auf zwei Perioden. Bei 0,01 Hz können Sie den Zeitraffer nutzen.</p>
 <section class="book"><div class="bar"><h2>Messprotokoll <span id="count"></span></h2><button id="reset">Neu starten</button></div>
 <div class="scroll"><table><thead><tr><th>f · Hz</th><th>ω · rad/s</th><th>Tₚ · s</th><th id="ampHead">Ûₐ · V</th><th>A</th><th>Δt · s</th><th>φ · °</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="challenge"><label for="choice">Welche Frequenz empfehlen Sie dem Kunden?</label> <select id="choice"></select> <button id="test">Prüfen</button><p id="feedback" aria-live="polite"></p></div></section>
@@ -31,4 +31,4 @@
 <details><summary>Wie entsteht das Modell?</summary><p>Für das PT1-Glied mit K = 1 und T = 1 s gilt im eingeschwungenen Zustand A = 1 / √(1 + (ωT)²) und φ = −arctan(ωT). Der Ausgang schwingt mit derselben Frequenz wie die Vorgabe. Der Bode-Betrag beträgt 20 · log₁₀(A) in dB.</p></details>
 <footer>FTS · Regelungstechnik <a href="impressum.html">Impressum / Rechtliches</a></footer></main>
 <dialog id="qr"><form method="dialog"><button>Schließen</button></form><h2>Prüfstand öffnen</h2><img src="QR_Code.png" alt="QR-Code zur Lernseite"><a href="https://pirminheld.github.io/RT1_PT1_Frequenzgang/">pirminheld.github.io/RT1_PT1_Frequenzgang/</a></dialog>
-<script src="app.js?v=2"></script></body></html>
+<script src="app.js?v=3"></script></body></html>
