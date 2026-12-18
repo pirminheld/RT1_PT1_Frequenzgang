@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prüfstand · PT1-Frequenzgang | FTS</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap"><img src="FTS_logo.png" alt="FTS"><b>RT1 <span> / </span> Regelungstechnik</b><div class="tools"><button id="screen" aria-pressed="false">Beamer</button><button id="share">QR-Code</button></div></div></header>
+<main class="wrap">
+<div class="intro"><section><small>VERSUCH 06.01 &nbsp; / &nbsp; PT1-GLIED</small>
+<h1>Wie schnell darf der Prüfstand laufen?</h1>
+<p>Der Kunde will mehr Bauteile pro Stunde prüfen. Der Motor soll dabei mindestens <strong>90 % der vorgegebenen Drehzahlamplitude</strong> erreichen. Welche der sechs Frequenzen empfehlen Sie?</p></section>
+<svg viewBox="0 0 310 150" class="motor" role="img" aria-label="Prüfstand mit Motor und rotierender Prüfscheibe">
+<defs><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#779fbd"/><stop offset=".23" stop-color="#d7e8f4"/><stop offset=".6" stop-color="#93b3cb"/><stop offset="1" stop-color="#476380"/></linearGradient><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#388ac5"/><stop offset=".55" stop-color="#1767a6"/><stop offset="1" stop-color="#143f68"/></linearGradient><pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b0c5d6"/></pattern></defs>
+<rect width="310" height="150" fill="url(#grid)"/><g stroke="#173951" stroke-width="2" stroke-linejoin="round"><path fill="url(#steel)" d="M22 124h265v10H22zM51 124l13-27h72l17 27zM211 124l10-25h36l13 25z"/>
+<rect fill="url(#steel)" x="149" y="65" width="84" height="20"/><rect fill="url(#blue)" x="39" y="36" width="129" height="78" rx="18"/><path fill="url(#steel)" d="M83 36V17h42v19zM79 21v-6h50v6z"/><rect x="29" y="46" width="19" height="58" rx="6" fill="url(#steel)"/>
+<path stroke="#0f4267" stroke-width="6" d="M62 50h79M62 62h79M62 74h79M62 86h79M62 98h79"/><path stroke="#69b7ea" d="M62 48h79M62 60h79M62 72h79M62 84h79M62 96h79"/>
+<rect x="151" y="38" width="14" height="74" rx="5" fill="url(#steel)"/><circle cx="239" cy="75" r="49" fill="url(#steel)"/><circle cx="239" cy="75" r="42" fill="#183750"/><g id="disc" fill="#7fa3c0"><path fill="#fabc59" d="M233 36h12l-3 28h-6z"/><circle cx="213" cy="75" r="7"/><circle cx="265" cy="75" r="7"/><circle cx="239" cy="101" r="7"/><circle cx="239" cy="75" r="13" fill="url(#steel)"/></g></g></svg></div>
+<div class="board"><section class="scope">
+<div class="bar"><b>Zeitverlauf</b><div class="legend"><span>Vorgabe</span><span>Motor</span></div></div>
+<canvas id="wave" aria-label="Zeitverlauf von Eingang und Ausgang in Volt über Sekunden"></canvas>
+<div class="bar controls"><button id="pause">Ⅱ &nbsp; Pause</button><button id="measure" aria-pressed="false">Maßpfeile</button><span id="clock"></span></div>
+</section>
+<section class="panel"><div class="bar"><b>Frequenz wählen</b><small>Hz</small></div><div id="freq"></div>
+<div class="params">PT1 &nbsp; K = 1 &nbsp; · &nbsp; T = 1 s &nbsp; · &nbsp; Ûₑ = 5 V</div>
+<div class="read"><span>Amplitude am Ausgang</span><strong id="ratio"></strong></div>
+<div class="meter"><div id="fill"></div></div><div class="bar hint"><span id="state"></span><span>Ziel 90 %</span></div>
+<div id="values"></div><button class="primary" id="record">Messwert übernehmen</button></section></div>
+<p class="note">Die Spannungen stehen für Drehzahländerungen um einen Arbeitspunkt. Die Kurven zeigen zwei eingeschwungene Perioden im Zeitraffer oder in Zeitlupe. Die Scheibe zeigt die Bewegung schematisch.</p>
+<section class="book"><div class="bar"><h2>Messprotokoll <span id="count"></span></h2><button id="reset">Neu starten</button></div>
+<div class="scroll"><table><thead><tr><th>f · Hz</th><th>ω · rad/s</th><th>Tₚ · s</th><th>Ûₐ · V</th><th>A</th><th>Δt · s</th><th>φ · °</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="challenge"><label for="choice">Welche Frequenz empfehlen Sie dem Kunden?</label> <select id="choice"></select> <button id="test">Prüfen</button><p id="feedback" aria-live="polite"></p></div></section>
+<section class="book"><div class="bar"><h2>Frequenzgang</h2><button id="bode" aria-pressed="false">Bode-Diagramm</button></div><p id="explain"></p><canvas id="plot" aria-label="Amplitudenverhältnis und Phase der übernommenen Frequenzen"></canvas></section>
+<details><summary>Wie messe ich in BORIS?</summary><p>Geben Sie im Sinusgenerator die Kreisfrequenz ω = 2π · f ein. Messen Sie in den letzten beiden Perioden. Zwei benachbarte Maxima der Vorgabe liegen Tₚ = 1/f auseinander. Die grüne Ausgangskurve in BORIS entspricht hier der gelben Motorkurve.</p><p>Lesen Sie die Höhe des Ausgangsmaximums über null ab. Messen Sie Δt zwischen den steigenden Nulldurchgängen von Vorgabe und Motor. Es gilt A = Ûₐ / 5 V und φ = −360° · Δt / Tₚ. Kleine Abweichungen durch das Ablesen sind normal.</p></details>
+<details><summary>Wie entsteht das Modell?</summary><p>Für das PT1-Glied mit K = 1 und T = 1 s gilt im eingeschwungenen Zustand A = 1 / √(1 + (ωT)²) und φ = −arctan(ωT). Der Ausgang schwingt mit derselben Frequenz wie die Vorgabe. Der Bode-Betrag beträgt 20 · log₁₀(A) in dB.</p></details>
+<footer>FTS · Regelungstechnik <a href="impressum.html">Impressum / Rechtliches</a></footer></main>
+<dialog id="qr"><form method="dialog"><button>Schließen</button></form><h2>Prüfstand öffnen</h2><img src="QR_Code.png" alt="QR-Code zur Lernseite"><a href="https://pirminheld.github.io/RT1_PT1_Frequenzgang/">pirminheld.github.io/RT1_PT1_Frequenzgang/</a></dialog>
+<script src="app.js"></script></body></html>
